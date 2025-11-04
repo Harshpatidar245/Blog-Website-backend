@@ -1,0 +1,15 @@
+import { cloudinary } from "./cloudinaryConfig";
+import { UploadApiResponse, UploadApiErrorResponse } from "cloudinary";
+
+export const uploadToCloudinary = (buffer: Buffer, folder: string): Promise<UploadApiResponse> => {
+  return new Promise((resolve, reject) => {
+    const uploadStream = cloudinary.uploader.upload_stream(
+      { folder, resource_type: "image" },
+      (error: UploadApiErrorResponse | undefined, result: UploadApiResponse | undefined) => {
+        if (error) return reject(error);
+        if (result) return resolve(result);
+      }
+    );
+    uploadStream.end(buffer);
+  });
+};
